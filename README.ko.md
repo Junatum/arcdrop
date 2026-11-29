@@ -8,7 +8,7 @@
 
 **ArcDrop**은 SmartSafeHub와 OpenWrt 공유기를 위한 경량 로컬 파일 공유 앱입니다. 같은 네트워크의 기기끼리 클라우드 업로드 없이 브라우저에서 직접 파일을 주고받습니다.
 
-- 패키지: `smartsafehub-app-arcdrop` (`1.0.0-r1`)
+- 패키지: `smartsafehub-app-arcdrop` (`1.0.0-r2`)
 - 환경: **OpenWrt 25.12**, uHTTPd HTTPS 및 CGI
 - 라이선스: **GPL-3.0-or-later**
 - 상태: **1.0 정식 출시**

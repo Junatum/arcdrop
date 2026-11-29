@@ -2,6 +2,11 @@
 
 All notable changes to ArcDrop are documented here. Releases follow the OpenWrt package revision (`PKG_VERSION`-r`PKG_RELEASE`).
 
+## 1.0.0-r2 (2026-11-29)
+
+### Tests
+- Bump revision for test
+
 
 ## 1.0.0-r1 (2026-11-20)
 
