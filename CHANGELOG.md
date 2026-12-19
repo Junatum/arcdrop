@@ -2,11 +2,22 @@
 
 All notable changes to ArcDrop are documented here. Releases follow the OpenWrt package revision (`PKG_VERSION`-r`PKG_RELEASE`).
 
+## 1.1.0-r1 (2026-12-19)
+
+### Added
+
+- Choose Korean, English, or Japanese from the flag menu in the header. ArcDrop uses the browser language on first visit and defaults to English if that language is unsupported.
+- ArcDrop saves the selection in the browser and immediately updates device discovery, transfer messages, help, and accessibility labels.
+
+### Tests
+
+- Cover browser language detection, saved preferences, and device list preservation when switching languages.
+- Test two-way transfers between browsers using different languages and verify that the selected language persists after a reload.
+
 ## 1.0.0-r2 (2026-11-29)
 
 ### Tests
 - Bump revision for test
-
 
 ## 1.0.0-r1 (2026-11-20)
 
@@ -22,7 +33,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Verify stable version synchronization and ensure CHANGELOG releases remain ordered when the package moves from 0.1.0-r24 to 1.0.0-r1.
 - Retain the existing browser, CGI, package-contract and platform-compatibility regression tests.
 
-
 ## 0.1.0-r24 (2026-11-20)
 
 ### Improved
@@ -34,7 +44,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Verify the countdown markup, highlighted remaining-seconds text, runtime countdown updates and mobile sizing without changing the underlying save flow.
-
 
 ## 0.1.0-r23 (2026-11-20)
 
@@ -48,7 +57,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Cover readable font sizes and theme-specific text contrast, and ensure mobile connection status remains visible without disrupting the countdown.
 
-
 ## 0.1.0-r22 (2026-11-20)
 
 ### Improved
@@ -61,7 +69,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Verify countdown timing, manual closing, repeated save requests, URL cleanup and unchanged download handling; check the same dialog structure in the production page and design preview.
 
-
 ## 0.1.0-r21 (2026-11-19)
 
 ### Improved
@@ -73,7 +80,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Verify concise bilingual READMEs, required safety information, documentation links and synchronized package/UI versions.
-
 
 ## 0.1.0-r20 (2026-11-18)
 
@@ -96,7 +102,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Cover Playwright hidden-state waits, transfer ID consent/late-message isolation, retry acknowledgements, request timeouts, cloned tabs, integrity mismatch and safe stale temporary file cleanup.
 - Keep manual physical-router and iPad Safari acceptance tests separate from host automation.
 
-
 ## 0.1.0-r19 (2026-11-18)
 
 ### Fixed
@@ -115,7 +120,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Exercise bidirectional transfer, empty files, rejection, pre-approval cancellation and tab reload through the browser E2E runner.
 - Verify CGI pre-approval cancellation authorization, load probe statistics, CI integration and absence of authorization tokens in benchmark reports.
 - Document real-device browser, router timing, resource usage and network-isolation acceptance checks separately from host results.
-
 
 ## 0.1.0-r18 (2026-11-18)
 
@@ -136,7 +140,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Verify lost-response redelivery, idempotent invite/accept retries, acknowledgement validation, message expiry and existing session protections.
 - Test browser duplicate suppression, transfer phase checks, segmented receive integrity and progress/timer throttling.
 
-
 ## 0.1.0-r17 (2026-11-17)
 
 ### Improved
@@ -152,7 +155,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Retain CGI and WebRTC regression coverage after the source formatting change.
 - Add an optional GCC/gcov host runner for native CGI line and branch coverage.
 
-
 ## 0.1.0-r16 (2026-11-17)
 
 ### Improved
@@ -164,7 +166,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Add module graph, installation and browser fixture regressions for the unbundled client.
-
 
 ## 0.1.0-r15 (2026-11-17)
 
@@ -182,7 +183,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Add session file, queue size, cleanup interval, and interrupted update recovery regression tests.
 
-
 ## 0.1.0-r14 (2026-11-17)
 
 ### Improved
@@ -197,7 +197,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Compile every native module in host CGI and optional browser E2E tests; verify OpenWrt copies and links all sources.
 - Add module boundary, request-context and build regression checks to the required ShellSpec suite.
 
-
 ## 0.1.0-r13 (2026-11-17)
 
 ### Fixed
@@ -209,7 +208,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Added UI regression checks for the radar center mask, theme-toggle polish, and dark/light wave styling.
-
 
 ## 0.1.0-r12 (2026-11-17)
 
@@ -225,7 +223,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Add Korean regression tests for invitation cleanup, signaling failures, browser binary selection, certificate generation and E2E isolation.
 - Keep the standalone E2E workflow optional; required ShellSpec contracts must remain offline and fast.
-
 
 ## 0.1.0-r11 (2026-11-17)
 
@@ -243,7 +240,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Added real CGI tests for presence state transitions, strict boolean validation, stale sessions, and legacy clients.
 - Added browser tests for adaptive polling, mobile wakeup, presence labels, and transient polling errors.
 
-
 ## 0.1.0-r10 (2026-11-17)
 
 ### Fixed
@@ -259,7 +255,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Added tests for session revalidation, profile updates, stable peer positions, restricted storage, and browser lifecycle recovery.
 
-
 ## 0.1.0-r9 (2026-11-17)
 
 ### Fixed
@@ -272,7 +267,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Added Firefox/WebKit-style asynchronous ICE gathering and both signaling-direction regression tests, rejected-candidate isolation, and SDP size-bound checks.
-
 
 ## 0.1.0-r8 (2026-11-17)
 
@@ -288,7 +282,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Added CGI device-category validation tests, iPadOS detection cases, successful-transfer teardown regression tests, and strict CSP source contracts.
 
-
 ## 0.1.0-r7 (2026-11-17)
 
 ### Fixed
@@ -297,7 +290,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 
 ### Tests
 - Added a real GNU Make preparation contract using stub OpenWrt includes, validating copied file contents and rejecting the broken `$(MKDIR)` recipe.
-
 
 ## 0.1.0-r6 (2026-11-17)
 
@@ -313,7 +305,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Added ShellSpec documentation contracts covering language selection, internal links, package versions, and changelog formatting.
 - Corrected the ShellSpec changelog description to match the one-blank-line rule.
 
-
 ## 0.1.0-r5 (2026-11-17)
 
 ### Improved
@@ -324,7 +315,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Added checks for SVG self-containment, the continuous transfer path, consistent production/demo usage, and package installation.
 
-
 ## 0.1.0-r4 (2026-11-17)
 
 ### Improved
@@ -334,7 +324,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 ### Tests
 - Strengthened tests for wave count, timing, size, and mobile presentation.
 - Checked icon consistency between the production UI and design preview.
-
 
 ## 0.1.0-r3 (2026-11-17)
 
@@ -353,7 +342,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Added contracts for discovery animation, device selection, demo isolation, and mobile layout.
 - Confirmed design preview files are excluded from OpenWrt packages.
 
-
 ## 0.1.0-r2 (2026-11-17)
 
 ### Improved
@@ -364,7 +352,6 @@ All notable changes to ArcDrop are documented here. Releases follow the OpenWrt 
 - Integrated CGI, WebRTC, JavaScript syntax, OpenWrt compatibility, and package checks into ShellSpec.
 - Added safeguards against missing ShellSpec test registrations and skipped CI checks.
 - Added package-version and changelog-format verification.
-
 
 ## 0.1.0-r1 (2026-11-17)
 

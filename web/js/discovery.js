@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // ArcDrop browser discovery module.
 import { state, discoveryBusy } from './core.js';
 import { $, notice, deviceIcon } from './ui.js';
@@ -22,7 +23,7 @@ export function handlePeerDrop(event, peer) {
   event.currentTarget.classList.remove('drag-over');
   if (state.active || state.incoming) return;
   if (!event.dataTransfer?.files || event.dataTransfer.files.length !== 1) {
-    notice('전송할 파일을 하나만 선택해주세요.', true); return;
+    notice(() => tr('single'), true); return;
   }
   if (invitePeer) void invitePeer(peer, event.dataTransfer.files[0]);
 }
@@ -58,7 +59,7 @@ export function peerButton(peer) {
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
   icon.append(use); orb.append(icon);
   const title = document.createElement('span'); title.className = 'peer-name';
-  const subtitle = document.createElement('span'); subtitle.className = 'peer-action'; subtitle.textContent = '파일 보내기';
+  const subtitle = document.createElement('span'); subtitle.className = 'peer-action'; subtitle.textContent = tr('send');
   btn.append(orb, title, subtitle);
   const entry = { btn, use, title, subtitle, peer };
   btn.addEventListener('click', () => choosePeerFile(entry.peer));
@@ -74,7 +75,7 @@ export function peerButton(peer) {
 export function renderPeers() {
   const root = $('devices');
   const count = state.peers.length;
-  $('peer-count').textContent = count ? `주변 기기 ${count}대` : '주변 기기를 찾는 중';
+  $('peer-count').textContent = count ? tr(count === 1 ? 'oneNearby' : 'nearby', count) : tr('searching');
   $('discovery').dataset.density = count > 6 ? 'many' : 'radial';
   $('discovery').dataset.rows = String(Math.min(Math.ceil(count / 2), 6));
   const next = new Set(state.peers.map((peer) => peer.id));
@@ -97,8 +98,8 @@ export function renderPeers() {
     // Server presence is advisory and may lag by one poll; never treat it
     // as proof that a WebRTC path is available.
     const status = ['busy', 'away', 'stale'].includes(peer.status) ? peer.status : 'available';
-    const label = status === 'busy' ? '전송 중' : status === 'away' ? '자리 비움' :
-      status === 'stale' ? '응답 지연' : '파일 보내기';
+    const label = status === 'busy' ? tr('busy') : status === 'away' ? tr('away') :
+      status === 'stale' ? tr('stale') : tr('send');
     entry.subtitle.textContent = label;
     entry.btn.dataset.presence = status;
     entry.btn.setAttribute('aria-label', `${peer.name} · ${label}`);

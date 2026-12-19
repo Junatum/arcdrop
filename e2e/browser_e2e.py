@@ -85,7 +85,7 @@ class RouterHTTPHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         allowed = ('index.html', 'app.js', 'style.css', 'icon.svg')
-        modules = ('core.js', 'api.js', 'ui.js', 'discovery.js', 'sha256.js', 'transfer.js', 'signaling.js', 'session.js')
+        modules = ('core.js', 'api.js', 'ui.js', 'discovery.js', 'sha256.js', 'transfer.js', 'signaling.js', 'session.js', 'i18n.js')
         if name not in allowed and name not in (f'js/{module}' for module in modules):
             self.send_error(404)
             return
@@ -161,7 +161,7 @@ class ArcDropBrowserTests(unittest.TestCase):
                             f'{error}'
                         ) from error
                     try:
-                        contexts = [browser.new_context(ignore_https_errors=True, accept_downloads=True)
+                        contexts = [browser.new_context(locale='ko-KR', ignore_https_errors=True, accept_downloads=True)
                                     for _ in range(2)]
                         a, b = [context.new_page() for context in contexts]
                         page_errors = []
@@ -171,6 +171,25 @@ class ArcDropBrowserTests(unittest.TestCase):
                             page.locator('#connection-label').get_by_text('로컬 연결').wait_for(timeout=20000)
                         a.locator('.peer').first.wait_for(timeout=22000)
                         b.locator('.peer').first.wait_for(timeout=22000)
+
+                        def button_style(selector):
+                            return a.locator(selector).evaluate("""element => {
+                                const style = getComputedStyle(element);
+                                return [style.border, style.borderRadius, style.backgroundColor, style.height];
+                            }""")
+
+                        self.assertEqual(button_style('#language-trigger'), button_style('#theme-toggle'))
+
+                        # Change the sender's language without restarting discovery.
+                        peer = a.locator('.peer').first.element_handle()
+                        a.locator('#language-trigger').click()
+                        a.locator('[data-language="ja"]').click()
+                        self.assertEqual(a.locator('html').get_attribute('lang'), 'ja')
+                        self.assertEqual(a.locator('#connection-label').inner_text(), 'ローカル接続')
+                        self.assertEqual(peer.query_selector('.peer-action').inner_text(), 'ファイルを送信')
+                        b.locator('#language-trigger').click()
+                        b.locator('[data-language="en"]').click()
+                        self.assertEqual(b.locator('#accept').text_content(), 'Accept')
 
                         def send(sender, receiver, name, payload, auto_close=False):
                             with sender.expect_file_chooser() as chooser:
@@ -233,7 +252,7 @@ class ArcDropBrowserTests(unittest.TestCase):
                         b.locator('#incoming').wait_for(state='hidden', timeout=20000)
                         # A tab reload must restore its session and peer discovery.
                         a.reload(timeout=20000)
-                        a.locator('#connection-label').get_by_text('로컬 연결').wait_for(timeout=20000)
+                        a.locator('#connection-label').get_by_text('ローカル接続').wait_for(timeout=20000)
                         a.locator('.peer').first.wait_for(timeout=22000)
                         if os.environ.get('ARCDROP_E2E_LARGE', '').lower() in ('1', 'true', 'yes'):
                             # Opt-in boundary check, never enabled in fast PR smoke.

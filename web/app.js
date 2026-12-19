@@ -1,10 +1,11 @@
 /* ArcDrop browser bootstrap - original independent implementation, GPL-3.0-or-later. */
+import { tr, initLanguage } from './js/i18n.js';
 import { state, wakePoll, DEVICE_TYPES } from './js/core.js';
-import { $, notice, show, initTheme, displayProfile, clearToast } from './js/ui.js';
+import { $, notice, show, initTheme, refreshLabels, displayProfile, clearToast } from './js/ui.js';
 import { api } from './js/api.js';
-import { setInviteHandler } from './js/discovery.js';
+import { renderPeers, setInviteHandler } from './js/discovery.js';
 import { beginInvite, acceptIncoming, declineIncoming, cancelTransfer, cleanDownload, startDownloadCountdown, resetTransfer } from './js/transfer.js';
-import { start, resumeDiscovery, savedProfile, validName, storageWrite, browserStorage } from './js/session.js';
+import { start, resumeDiscovery, savedProfile, validName, storageRead, storageWrite, browserStorage } from './js/session.js';
 
 setInviteHandler(beginInvite);
 $('file-input').addEventListener('change', (event) => {
@@ -22,6 +23,11 @@ $('help').addEventListener('click', () => { show('help-dialog', true); $('help-c
 $('help-close').addEventListener('click', () => show('help-dialog', false));
 $('notice-dismiss').addEventListener('click', () => show('notice', false));
 initTheme();
+initLanguage(storageRead(browserStorage('localStorage'), 'arcdrop-language'), (lang) => {
+  storageWrite(browserStorage('localStorage'), 'arcdrop-language', lang);
+  refreshLabels();
+  renderPeers();
+});
 $('rename').addEventListener('click', () => {
   const profile = savedProfile();
   $('device-name').value = profile.name;
@@ -34,20 +40,20 @@ $('device-save').addEventListener('click', async () => {
   const name = $('device-name').value.trim();
   const deviceType = $('device-type').value;
   if (!validName(name) || !DEVICE_TYPES.includes(deviceType)) {
-    notice('기기 이름은 30자, UTF-8 48바이트 이하여야 합니다.', true); return;
+    notice(() => tr('invalidName'), true); return;
   }
   const save = $('device-save');
   if (save.disabled) return;
   save.disabled = true;
   try {
-    if (!state.session) throw new Error('기기 연결을 먼저 확인해주세요.');
+    if (!state.session) throw new Error(tr('checkConnection'));
     await api('profile', {name, deviceType});
     storageWrite(browserStorage('localStorage'), 'arcdrop-name', name);
     storageWrite(browserStorage('localStorage'), 'arcdrop-device-type', deviceType);
     storageWrite(browserStorage('sessionStorage'), 'arcdrop-name', name);
     displayProfile({name, deviceType});
     show('device-dialog', false);
-  } catch (err) { show('device-dialog', false); notice(`기기 설정 저장 실패: ${err.message}`, true); }
+  } catch (err) { show('device-dialog', false); notice(() => tr('saveFailed', err.message), true); }
   finally { save.disabled = false; }
 });
 // pagehide also fires on reload and browser back-forward cache. Keep the

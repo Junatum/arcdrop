@@ -8,13 +8,14 @@
 
 **ArcDrop** is a lightweight file-sharing app for devices on the same local network, built for SmartSafeHub and OpenWrt. Send files directly between browsers without uploading them to a cloud service.
 
-- Package: `smartsafehub-app-arcdrop` (`1.0.0-r2`)
+- Package: `smartsafehub-app-arcdrop` (`1.1.0-r1`)
 - Platform: **OpenWrt 25.12**, uHTTPd HTTPS and CGI
 - License: **GPL-3.0-or-later**
-- Status: **1.0**
+- Status: **1.1**
 
 ## Features
 
+- Choose English, Korean or Japanese from the flag menu. ArcDrop remembers your selection in this browser.
 - **Direct transfers:** Encrypted WebRTC P2P transfer between browsers, without external STUN/TURN servers.
 - **No files on the router:** The router handles discovery, approval and signaling only; no file bytes are sent to or stored on the router. Temporary connection metadata expires automatically.
 - **Recipient approval:** A file transfer starts only after the receiving device accepts it.

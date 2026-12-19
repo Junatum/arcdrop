@@ -327,7 +327,9 @@ function createBrowserRuntime(navigatorValue = {}) {
 test('파일 저장 버튼을 누른 뒤에만 5초 카운트다운을 진행하고 안내창을 닫는다', () => {
   for (const markup of [html, demo]) {
     assert.match(markup, /id="download-hint"/);
-    assert.match(markup, /id="download-countdown" class="dialog-footnote hidden" role="status" aria-live="polite">다운로드를 요청했습니다\. <span id="download-countdown-value" class="download-countdown-seconds">5초<\/span> 후 자동으로 닫힙니다\.<\/p>/);
+    const countdown = markup.match(/<p id="download-countdown"[^>]*>.*?<\/p>/)?.[0];
+    assert.match(countdown, /role="status" aria-live="polite"/);
+    assert.match(countdown, /id="download-countdown-value" class="download-countdown-seconds"/);
   }
   const { context, get, intervals, revoked } = createBrowserRuntime();
   context.fakeNow = 100000;

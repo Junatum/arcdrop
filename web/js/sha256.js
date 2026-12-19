@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // Incremental SHA-256 (FIPS 180-4) for browser file chunks.
 // WebCrypto does not provide an incremental digest interface. This only keeps
 // a 64-byte partial block and a 64-word schedule; it never buffers a file.
@@ -63,8 +64,8 @@ export class Sha256 {
   }
 
   update(bytes) {
-    if (this.finished) throw Error('SHA-256 계산이 완료되었습니다.');
-    if (!(bytes instanceof Uint8Array)) throw TypeError('SHA-256 입력은 바이트 배열이어야 합니다.');
+    if (this.finished) throw Error(tr('finished'));
+    if (!(bytes instanceof Uint8Array)) throw TypeError(tr('bytes'));
     this.length += bytes.byteLength;
     let pos = 0;
     while (pos < bytes.length) {
@@ -78,7 +79,7 @@ export class Sha256 {
   }
 
   digestHex() {
-    if (this.finished) throw Error('SHA-256 계산이 완료되었습니다.');
+    if (this.finished) throw Error(tr('finished'));
     const bits = this.length * 8;
     const pad = new Uint8Array((this.used < 56 ? 56 - this.used : 120 - this.used) + 8);
     pad[0] = 0x80;

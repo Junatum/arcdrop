@@ -185,12 +185,12 @@ button:focus-visible,a:focus-visible {
   background: var(--soft);
   color: var(--ink)
 }
-.theme-toggle {
+.language-picker summary,.theme-toggle {
   border-color: var(--line);
   background: color-mix(in srgb,var(--surface) 72%,transparent);
   color: var(--ink)
 }
-.theme-toggle:hover {
+.language-picker summary:hover,.language-picker[open] summary,.theme-toggle:hover {
   border-color: color-mix(in srgb,var(--accent) 32%,var(--line));
   background: var(--soft)
 }
@@ -229,7 +229,7 @@ main {
   font-size: 14px;
   line-height: 1.55;
   margin-top: 14px;
-  z-index: 5
+  z-index: 1
 }
 .notice.error {
   border-color: color-mix(in srgb,var(--danger) 40%,var(--line));
@@ -548,6 +548,8 @@ footer {
   backdrop-filter: blur(7px)
 }
 .dialog-panel {
+  max-height: 100%;
+  overflow-y: auto;
   width: min(100%,430px);
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1051,4 +1053,93 @@ body.modal-open {
 }
 .peer[data-presence="busy"] .peer-orb {
   border-color: var(--accent)
+}
+.language-picker {
+  position: relative;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600
+}
+.language-picker summary,.language-options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  color: inherit;
+  cursor: pointer;
+  list-style: none
+}
+.language-picker summary {
+  min-height: 39px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 11px
+}
+.language-picker summary::-webkit-details-marker {
+  display: none
+}
+.language-picker .flag {
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line)
+}
+.language-picker .chevron {
+  width: 15px;
+  height: 15px
+}
+.language-picker[open] .chevron {
+  transform: rotate(180deg)
+}
+.language-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 5px;
+  min-width: 150px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 12px 28px #0003;
+  z-index: 5
+}
+.language-options button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  width: 100%
+}
+.language-options button:hover,.language-options button[aria-pressed="true"] {
+  background: var(--soft)
+}
+.language-options button[aria-pressed="true"]::after {
+  margin-left: auto;
+  content: "✓";
+  color: var(--green)
+}
+@media(max-width:700px) {
+  #language-name {
+    display: none
+  }
+  .language-picker summary {
+    min-height: 35px;
+    margin-right: 5px;
+    gap: 3px;
+    padding: 0 6px
+  }
+}
+@media(max-width:540px) {
+  .top:has(.language-picker) {
+    position: relative;
+    padding-bottom: 25px;
+    height: 96px
+  }
+  .top-actions:has(.language-picker) .connection-status {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    margin: 0
+  }
 }

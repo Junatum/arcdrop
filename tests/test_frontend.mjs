@@ -111,7 +111,7 @@ await entry.link((specifier, ref) => {
   return load(target);
 });
 await entry.evaluate();
-if (cache.size !== 9) throw Error('Module graph size: ' + cache.size);
+if (cache.size !== ${moduleNames.length + 1}) throw Error('Module graph size: ' + cache.size);
 const state = [...cache.values()].find((mod) => mod.identifier.endsWith('/core.js')).namespace.state;
 if (state.active !== null || state.session !== null) throw Error('Unexpected transfer state');
 const session = [...cache.values()].find((mod) => mod.identifier.endsWith('/session.js')).namespace;
@@ -125,4 +125,14 @@ if (session.savedProfile().deviceType !== 'desktop')
   const result = spawnSync(process.execPath, ['--no-warnings', '--experimental-vm-modules',
     '--input-type=module', '-e', code], {cwd: root, encoding: 'utf8'});
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+});
+
+test('지원하는 브라우저 언어를 감지하고 유효한 사용자 선택을 우선한다', async () => {
+  const { languageFor, tr } = await import('../web/js/i18n.js');
+  assert.equal(languageFor(null, 'KO-kr'), 'ko');
+  assert.equal(languageFor(null, 'ja-JP'), 'ja');
+  assert.equal(languageFor('ko', 'ja-JP'), 'ko');
+  assert.equal(languageFor('bad', 'ja'), 'ja');
+  assert.equal(languageFor(null, 'de-DE'), 'en');
+  assert.equal(tr('incoming', '$&<a>'), '$&<a>에서 파일을 보내려고 합니다.');
 });

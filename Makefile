@@ -2,8 +2,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartsafehub-app-arcdrop
-PKG_VERSION:=1.0.0
-PKG_RELEASE:=2
+PKG_VERSION:=1.1.0
+PKG_RELEASE:=1
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=SmartSafeHub Contributors
@@ -13,7 +13,7 @@ include $(INCLUDE_DIR)/package.mk
 
 # The same source list is used by target package preparation and linking.
 ARCDROP_SOURCES:=arcdrop.c http.c json_helpers.c lan.c peer_store.c session.c signaling.c signal_queue.c
-ARCDROP_WEB_MODULES:=core.js api.js ui.js discovery.js sha256.js transfer.js signaling.js session.js
+ARCDROP_WEB_MODULES:=core.js api.js ui.js discovery.js sha256.js transfer.js signaling.js session.js i18n.js
 
 define Package/$(PKG_NAME)
   SECTION:=net

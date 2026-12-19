@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // ArcDrop browser session module.
 import { state, discoveryBusy, pollWait, wakePoll, DEVICE_TYPES } from './core.js';
 import { $, setConnectionStatus, displayProfile, notice } from './ui.js';
@@ -100,7 +101,7 @@ export function detectDevice() {
   if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) return { name: 'Mac', deviceType: 'desktop' };
   if (/Windows/i.test(ua) || /Win/i.test(platform)) return { name: 'Windows PC', deviceType: 'desktop' };
   if (/Linux/i.test(ua) || /Linux/i.test(platform)) return { name: 'Linux PC', deviceType: 'desktop' };
-  return { name: '내 기기', deviceType: 'desktop' };
+  return { name: tr('self'), deviceType: 'desktop' };
 }
 // Session tokens are tab-scoped; device preferences are optional and untrusted.
 
@@ -159,7 +160,7 @@ export async function ensureSession() {
       persistSession(state.session);
     }
     tabChannel();
-    setConnectionStatus('online', '로컬 연결');
+    setConnectionStatus('online', 'online');
     notice('');
     await refreshPeers();
     if (!state.running) {
@@ -203,20 +204,20 @@ export async function loop(loopId) {
           if (attempts < MAX_SIGNAL_ATTEMPTS) {
             // Do not acknowledge an unprocessed signal. The CGI will redeliver
             // on the next poll, even if another message in this batch succeeded.
-            notice('연결 신호 처리에 실패했습니다. 다시 시도합니다.', true);
+            notice(() => tr('signalFailed'), true);
             continue;
           }
           if (id) failedSignals.delete(id);
           if (state.active?.peerId === message?.from)
-            await cancelTransfer(`연결 협상 실패: ${err?.message || '알 수 없는 오류'}`);
-          else notice(`기기 연결 요청 처리 실패: ${err?.message || '알 수 없는 오류'}`, true);
+            await cancelTransfer(() => tr('negotiationFailed', err?.message || tr('unknown')));
+          else notice(() => tr('requestFailed', err?.message || tr('unknown')), true);
           // Terminal error: avoid retrying an impossible message until TTL.
           acknowledgeSignal(id);
         }
       }
       if (failures) notice('');
       failures = 0;
-      setConnectionStatus('online', '로컬 연결');
+      setConnectionStatus('online', 'online');
       if (document.visibilityState !== 'hidden' &&
           Date.now() - lastPeerRefresh >= peerRefreshInterval()) {
         try { await refreshPeers(); lastPeerRefresh = Date.now(); }
@@ -233,10 +234,10 @@ export async function loop(loopId) {
         state.session = null;
         resetSignalTracking();
         persistSession(null);
-        setConnectionStatus('error', '세션 복구 중');
+        setConnectionStatus('error', 'restoring');
         if (document.visibilityState !== 'hidden' && navigator.onLine !== false)
           void ensureSession().catch((error) => {
-            setConnectionStatus('error', '재연결 대기'); notice(`연결 복구 실패: ${error.message}`, true);
+            setConnectionStatus('error', 'waiting'); notice(() => tr('restoreFailed', error.message), true);
           });
         return;
       }
@@ -244,8 +245,8 @@ export async function loop(loopId) {
       // failed. Keep an ongoing transfer alive and let its own timeout decide.
       failures++;
       delay = Math.min(12000, 1800 * (2 ** Math.min(3, failures - 1)));
-      if (failures === 1) setConnectionStatus('error', '재연결 중');
-      if (failures === 2) notice(`서버 연결 재시도 중: ${err.message}`, true);
+      if (failures === 1) setConnectionStatus('error', 'retrying');
+      if (failures === 2) notice(() => tr('retryServer', err.message), true);
     }
     if (!state.running || state.loopId !== loopId) return;
     await pollWait(delay);
@@ -255,14 +256,15 @@ export async function loop(loopId) {
 export async function resumeDiscovery() {
   if (document.visibilityState === 'hidden' || navigator.onLine === false) return;
   try { await ensureSession(); wakePoll(); }
-  catch (err) { setConnectionStatus('error', '재연결 대기'); notice(`연결 복구 실패: ${err.message}`, true); }
+  catch (err) { setConnectionStatus('error', 'waiting'); notice(() => tr('restoreFailed', err.message), true); }
 }
 
 export async function start() {
   if (location.protocol !== 'https:' || !window.isSecureContext || !('RTCPeerConnection' in window)) {
-    $('my-name').textContent = '내 기기';
-    setConnectionStatus('error', 'HTTPS 필요');
-    notice('신뢰할 수 있는 HTTPS 연결과 WebRTC 지원 브라우저가 필요합니다. 공유기의 HTTPS 인증서 상태를 확인해주세요.', true);
+    $('my-name').dataset.msg = 'self';
+    $('my-name').textContent = tr('self');
+    setConnectionStatus('error', 'https');
+    notice(() => tr('secureHint'), true);
     return;
   }
   await resumeDiscovery();

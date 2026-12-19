@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // ArcDrop browser api module.
 import { API, state, sleep } from './core.js';
 
@@ -19,17 +20,17 @@ export async function api(action, extra = {}, timeoutMs = null) {
       signal: controller.signal,
     });
     try { payload = await response.json(); }
-    catch { throw new Error('서버 응답을 읽지 못했습니다.'); }
+    catch { throw new Error(tr('invalidResponse')); }
   } catch (err) {
     if (controller.signal.aborted) {
-      const error = new Error('서버 요청 시간이 초과되었습니다.');
+      const error = new Error(tr('serverTimeout'));
       error.name = 'TimeoutError';
       throw error;
     }
     throw err;
   } finally { clearTimeout(timeout); }
   if (!response.ok) {
-    const error = new Error(payload.error || `연결 오류 (${response.status})`);
+    const error = new Error(payload.error || tr('connectionError', response.status));
     error.status = response.status;
     throw error;
   }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // ArcDrop browser transfer module.
 import { state, LIMIT, CHUNK, sleep, sizeText, wakePoll } from './core.js';
 import { $, show, notice, progress } from './ui.js';
@@ -50,11 +51,11 @@ function stopDownloadCountdown() {
   downloadCountdownTimer = null;
   $('download-countdown').classList.add('hidden');
   $('download-hint').classList.remove('hidden');
-  $('download-link').textContent = '파일 저장';
+  $('download-link').textContent = tr('saveFile');
 }
 
 function renderDownloadCountdown(remaining) {
-  $('download-countdown-value').textContent = `${remaining}초`;
+  $('download-countdown-value').textContent = tr('seconds', remaining);
 }
 
 export function cleanDownload() {
@@ -70,7 +71,7 @@ export function startDownloadCountdown() {
   if (!state.blobUrl || $('download').classList.contains('hidden')) return;
   if (downloadCountdownTimer !== null) clearInterval(downloadCountdownTimer);
   const deadline = Date.now() + DOWNLOAD_CLOSE_MS;
-  $('download-link').textContent = '다시 저장';
+  $('download-link').textContent = tr('saveAgain');
   $('download-hint').classList.add('hidden');
   $('download-countdown').classList.remove('hidden');
   const update = () => {
@@ -98,7 +99,7 @@ export function resetTransfer() {
   renderPeers();
 }
 
-export async function cancelTransfer(reason = '전송이 취소되었습니다.', notify = true) {
+export async function cancelTransfer(reason = () => tr('canceled'), notify = true) {
   const peer = state.active?.peerId || state.incoming?.from;
   const transferId = state.active?.transferId || state.incoming?.transferId || null;
   resetTransfer();
@@ -117,7 +118,7 @@ export function armTimeout(active) {
     active.timeout = null;
     if (state.active !== active || active.finished) return;
     if (Date.now() >= active.deadline) {
-      void cancelTransfer('연결 시간이 초과되었습니다.');
+      void cancelTransfer(() => tr('timeout'));
       return;
     }
     active.timeout = setTimeout(check, Math.max(1, active.deadline - Date.now()));
@@ -128,13 +129,13 @@ export function armTimeout(active) {
 export async function beginInvite(peer, file) {
   if (state.active || state.incoming) return;
   if (!file) return;
-  if (file.size > LIMIT) { notice('파일은 최대 64 MiB까지 전송할 수 있습니다.', true); return; }
+  if (file.size > LIMIT) { notice(() => tr('tooLarge'), true); return; }
   cleanDownload();
   const active = { peerId: peer.id, peerName: peer.name, role: 'sender', file, pc: null, channel: null, candidates: [], received: [], parts: [], segmentBytes: 0, bytes: 0, timeout: null, phase: 'awaiting-approval', transferId: peer.protocolVersion === 2 ? newSignalId() : null };
   state.active = active;
   wakePoll();
   armTimeout(active); renderPeers();
-  progress('승인 대기 중', 0, file.size, `${peer.name}에서 수신 승인을 기다립니다.`);
+  progress(tr('pending'), 0, file.size, tr('approval', peer.name));
   try { await signal(peer.id, 'invite', { name: file.name, size: file.size }, active.transferId); }
   catch (err) { if (state.active === active) await cancelTransfer(err.message, false); }
 }
@@ -148,7 +149,7 @@ export async function acceptIncoming() {
   state.active = t;
   wakePoll();
   armTimeout(t); renderPeers();
-  progress('수신 준비 중', 0, t.offer.size, `${t.peerName}와 직접 연결합니다.`);
+  progress(tr('prepareReceive'), 0, t.offer.size, tr('connectTo', t.peerName));
   try { await signal(t.peerId, 'accept', {}, t.transferId); }
   catch (err) { await cancelTransfer(err.message, false); }
 }
@@ -169,7 +170,7 @@ export function installChannel(t, channel) {
     if (t.role === 'sender') void sendFile(t).catch((err) => {
       if (state.active === t) void cancelTransfer(err.message);
     });
-    else { t.phase = 'receiving'; progress('수신 중', 0, t.offer.size, `${t.peerName}에서 파일을 받습니다.`); }
+    else { t.phase = 'receiving'; progress(tr('receiving'), 0, t.offer.size, tr('receiveFrom', t.peerName)); }
   };
   channel.onmessage = (ev) => {
     if (state.active !== t) return;
@@ -178,43 +179,43 @@ export function installChannel(t, channel) {
   };
   channel.onerror = () => {
     if (state.active === t && !t.finished)
-      void cancelTransfer('전송 채널에 오류가 발생했습니다.');
+      void cancelTransfer(() => tr('channelError'));
   };
 }
 
 export async function sendFile(t) {
   const channel = t.channel;
-  if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+  if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
   t.phase = 'sending';
   const sha256 = await smallFileDigest(t.file);
   const streamHash = sha256 === null ? new Sha256() : null;
-  if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+  if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
   channel.send(JSON.stringify({ type: 'meta', name: t.file.name, size: t.file.size, integrity: 'sha256' }));
   for (let offset = 0; offset < t.file.size; offset += CHUNK) {
-    if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+    if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
     while (channel.bufferedAmount > 1024 * 1024) {
-      if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+      if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
       await sleep(30);
     }
     const bytes = await t.file.slice(offset, Math.min(t.file.size, offset + CHUNK)).arrayBuffer();
-    if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+    if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
     if (streamHash) streamHash.update(new Uint8Array(bytes));
     channel.send(bytes);
     t.bytes = Math.min(t.file.size, offset + bytes.byteLength);
     armTimeout(t);
-    transferProgress(t, '파일 전송 중', t.bytes, t.file.size, `${t.peerName}에 직접 전송 중`);
+    transferProgress(t, tr('sending'), t.bytes, t.file.size, tr('sendingTo', t.peerName));
   }
-  if (state.active !== t || channel.readyState !== 'open') throw Error('전송이 중단되었습니다.');
+  if (state.active !== t || channel.readyState !== 'open') throw Error(tr('interrupted'));
   t.phase = 'awaiting-ack';
   channel.send(JSON.stringify({ type: 'end', sha256: sha256 ?? streamHash.digestHex() }));
-  transferProgress(t, '저장 확인 대기', t.file.size, t.file.size, '수신 기기에서 전송 완료를 확인합니다.', true);
+  transferProgress(t, tr('awaitAck'), t.file.size, t.file.size, tr('confirming'), true);
   armTimeout(t);
 }
 
 async function verifyAndComplete(t, blob, expected) {
   const result = await globalThis.crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
   const digest = Array.from(new Uint8Array(result), (x) => x.toString(16).padStart(2, '0')).join('');
-  if (digest !== expected) throw Error('파일 무결성 검사에 실패했습니다.');
+  if (digest !== expected) throw Error(tr('integrityFailed'));
   if (state.active !== t) return;
   completeReceive(t, blob);
 }
@@ -234,7 +235,7 @@ function completeReceive(t, blob) {
   // handshake must not turn successful reception into a false error.
   try { t.channel.send(JSON.stringify({ type: 'ack' })); }
   catch { /* remote peer disconnected after the payload arrived */ }
-  notice('수신이 완료되었습니다. 파일 저장 버튼을 눌러주세요.');
+  notice(() => tr('saveNow'));
   setTimeout(() => { if (state.active === t) resetTransfer(); }, 800);
 }
 
@@ -242,9 +243,9 @@ export function receiveMessage(t, data) {
   if (typeof data === 'string') {
     const msg = JSON.parse(data);
     if (msg.type === 'meta' && t.role === 'receiver' && t.phase === 'receiving' && !t.started) {
-      if (msg.name !== t.offer.name || msg.size !== t.offer.size) throw Error('요청 정보와 전송 파일이 다릅니다.');
+      if (msg.name !== t.offer.name || msg.size !== t.offer.size) throw Error(tr('mismatch'));
       if (msg.integrity !== undefined && msg.integrity !== 'sha256')
-        throw Error('지원하지 않는 파일 검증 형식입니다.');
+        throw Error(tr('unsupported'));
       t.integrityRequired = msg.integrity === 'sha256';
       t.started = true; return;
     }
@@ -252,17 +253,17 @@ export function receiveMessage(t, data) {
         t.started && t.bytes === t.offer.size) {
       const sha = msg.sha256;
       if (sha !== undefined && (typeof sha !== 'string' || !/^[0-9a-f]{64}$/.test(sha)))
-        throw Error('잘못된 파일 검증 정보입니다.');
+        throw Error(tr('invalidHash'));
       flushReceiveSegment(t);
       const blob = new Blob(t.parts, { type: 'application/octet-stream' });
       t.parts = [];
       t.phase = 'verifying';
       // New senders require SHA-256; legacy senders without integrity metadata
       // remain compatible with the previous optional-hash protocol.
-      if (t.integrityRequired && !sha) throw Error('파일 무결성 검증값이 누락되었습니다.');
+      if (t.integrityRequired && !sha) throw Error(tr('missingHash'));
       if (sha && (blob.size > INTEGRITY_MAX_BYTES || !globalThis.crypto?.subtle?.digest)) {
         const digest = (t.streamHash || new Sha256()).digestHex();
-        if (digest !== sha) throw Error('파일 무결성 검사에 실패했습니다.');
+        if (digest !== sha) throw Error(tr('integrityFailed'));
         completeReceive(t, blob);
       } else if (sha) {
         armTimeout(t);
@@ -275,13 +276,13 @@ export function receiveMessage(t, data) {
     if (msg.type === 'ack' && t.role === 'sender' && t.phase === 'awaiting-ack' &&
         t.bytes === t.file.size) {
       t.phase = 'complete';
-      t.finished = true; notice('파일 전송이 완료되었습니다.'); resetTransfer(); return;
+      t.finished = true; notice(() => tr('sent')); resetTransfer(); return;
     }
-    throw Error('예상하지 못한 전송 메시지입니다.');
+    throw Error(tr('unexpected'));
   }
   if (t.role !== 'receiver' || t.phase !== 'receiving' || !t.started || t.finished ||
       !(data instanceof ArrayBuffer) || data.byteLength === 0 || data.byteLength > CHUNK ||
-      t.bytes + data.byteLength > t.offer.size) throw Error('잘못된 파일 데이터가 도착했습니다.');
+      t.bytes + data.byteLength > t.offer.size) throw Error(tr('invalidData'));
   if (t.offer.size > INTEGRITY_MAX_BYTES || !globalThis.crypto?.subtle?.digest) {
     if (!t.streamHash) t.streamHash = new Sha256();
     t.streamHash.update(new Uint8Array(data));
@@ -290,5 +291,5 @@ export function receiveMessage(t, data) {
   t.segmentBytes = (t.segmentBytes || 0) + data.byteLength;
   if (t.segmentBytes >= RECEIVE_SEGMENT_BYTES) flushReceiveSegment(t);
   armTimeout(t);
-  transferProgress(t, '파일 수신 중', t.bytes, t.offer.size, `${t.peerName}에서 직접 전송 중`);
+  transferProgress(t, tr('receivingFile'), t.bytes, t.offer.size, tr('receivingFrom', t.peerName));
 }

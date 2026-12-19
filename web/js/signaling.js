@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { tr } from './i18n.js';
 // ArcDrop browser signaling module.
 import { state, LIMIT, sizeText, wakePoll } from './core.js';
 import { $, notice, show } from './ui.js';
@@ -23,9 +24,9 @@ export function createConnection(t) {
   pc.onconnectionstatechange = () => {
     if (state.active !== t) return;
     if (!t.finished && pc.connectionState === 'failed')
-      void cancelTransfer('기기 간 ICE 연결에 실패했습니다. 동일한 LAN과 무선 격리 설정을 확인해주세요.', false);
+      void cancelTransfer(() => tr('iceFailed'), false);
     else if (!t.finished && pc.connectionState === 'closed')
-      void cancelTransfer('기기 간 직접 연결이 종료되었습니다.', false);
+      void cancelTransfer(() => tr('disconnected'), false);
   };
   if (t.role === 'receiver') pc.ondatachannel = (event) => installChannel(t, event.channel);
   return pc;
@@ -47,11 +48,11 @@ export function waitForIceGathering(pc) {
     }
     function onChange() {
       if (pc.iceGatheringState === 'complete') finish();
-      else if (pc.signalingState === 'closed') finish(new Error('ICE 후보 수집이 중단되었습니다.'));
+      else if (pc.signalingState === 'closed') finish(new Error(tr('iceStopped')));
     }
     pc.addEventListener('icegatheringstatechange', onChange);
     pc.addEventListener('signalingstatechange', onChange);
-    timeout = setTimeout(() => finish(new Error('ICE 후보 수집 시간이 초과되었습니다. 브라우저 네트워크 설정을 확인해주세요.')), ICE_GATHER_TIMEOUT_MS);
+    timeout = setTimeout(() => finish(new Error(tr('iceTimeout'))), ICE_GATHER_TIMEOUT_MS);
     onChange();
   });
 }
@@ -60,7 +61,7 @@ export async function localSdpWithCandidates(pc) {
   await waitForIceGathering(pc);
   const sdp = pc.localDescription?.toJSON();
   if (!sdp || !/a=candidate:/i.test(sdp.sdp))
-    throw new Error('LAN 연결을 위한 ICE 후보가 생성되지 않았습니다. 브라우저의 네트워크 접근 권한을 확인해주세요.');
+    throw new Error(tr('noIce'));
   return sdp;
 }
 
@@ -118,18 +119,18 @@ export async function handleSignal(message) {
         typeof body?.name !== 'string' || body.name.length > 255) {
       await signal(from, 'decline', {}, transferId); return;
     }
-    const sender = state.peers.find((x) => x.id === from)?.name || '다른 기기';
+    const sender = state.peers.find((x) => x.id === from)?.name || tr('other');
     const incoming = { from, sender, body, transferId, timeout: null };
     state.incoming = incoming;
     incoming.timeout = setTimeout(() => {
       if (state.incoming !== incoming) return;
       clearIncoming();
       renderPeers();
-      notice('파일 수신 요청이 만료되었습니다. 다시 요청해주세요.');
+      notice(() => tr('expired'));
       void signal(from, 'decline', {}, transferId).catch(() => {});
     }, INVITE_RESPONSE_TIMEOUT_MS);
     wakePoll();
-    $('incoming-title').textContent = `${sender}에서 파일을 보내려고 합니다.`;
+    $('incoming-title').textContent = tr('incoming', sender);
     $('incoming-detail').textContent = `${body.name} · ${sizeText(body.size)}`;
     show('incoming', true); renderPeers();
     return;
@@ -137,10 +138,10 @@ export async function handleSignal(message) {
   // A sender may cancel before the receiver accepts. Do not leave a stale
   // consent dialog visible until its 30s timeout.
   if (kind === 'bye' && state.incoming?.from === from && matches(state.incoming)) {
-    clearIncoming(); renderPeers(); notice('상대방이 전송 요청을 취소했습니다.'); return;
+    clearIncoming(); renderPeers(); notice(() => tr('withdrawn')); return;
   }
-  if (kind === 'decline' && t?.peerId === from && matches(t)) { await cancelTransfer('상대방이 파일 전송을 거절했습니다.', false); return; }
-  if (kind === 'bye' && t?.peerId === from && matches(t)) { await cancelTransfer('상대방이 전송을 종료했습니다.', false); return; }
+  if (kind === 'decline' && t?.peerId === from && matches(t)) { await cancelTransfer(() => tr('declined'), false); return; }
+  if (kind === 'bye' && t?.peerId === from && matches(t)) { await cancelTransfer(() => tr('ended'), false); return; }
   if (!t || t.peerId !== from || !matches(t)) return;
   if (kind === 'accept' && t.role === 'sender' && t.phase === 'awaiting-approval' && !t.pc) {
     t.phase = 'negotiating'; armTimeout(t);
