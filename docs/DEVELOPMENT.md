@@ -219,7 +219,7 @@ Before running the lint suite, install the host tools:
 
 ```sh
 # macOS (Homebrew)
-brew install clang-tidy shellcheck json-c pkgconf python@3.13
+brew install clang-tidy shellcheck json-c pkgconf python@3.14
 
 # Ubuntu 24.04
 sudo apt-get update

@@ -15,20 +15,20 @@ include $(INCLUDE_DIR)/package.mk
 ARCDROP_SOURCES:=arcdrop.c http.c json_helpers.c lan.c peer_store.c session.c signaling.c signal_queue.c
 ARCDROP_WEB_MODULES:=core.js api.js ui.js discovery.js sha256.js transfer.js signaling.js session.js
 
-define Package/smartsafehub-app-arcdrop
+define Package/$(PKG_NAME)
   SECTION:=net
   CATEGORY:=Network
   TITLE:=ArcDrop - local peer-to-peer file sharing
   DEPENDS:=+uhttpd +libjson-c
 endef
 
-define Package/smartsafehub-app-arcdrop/description
+define Package/$(PKG_NAME)/description
  Lightweight LAN-only WebRTC signaling and browser file sharing, using
  the router's existing uHTTPd HTTPS listener. File content never reaches
  the router's signaling endpoint.
 endef
 
-define Package/smartsafehub-app-arcdrop/conffiles
+define Package/$(PKG_NAME)/conffiles
 /etc/arcdrop.conf
 endef
 
@@ -45,7 +45,7 @@ define Build/Compile
 		$(TARGET_LDFLAGS) -ljson-c
 endef
 
-define Package/smartsafehub-app-arcdrop/install
+define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)/www/arcdrop $(1)/www/arcdrop/js $(1)/www/cgi-bin $(1)/etc
 	$(INSTALL_DATA) ./web/index.html $(1)/www/arcdrop/index.html
 	$(INSTALL_DATA) ./web/app.js $(1)/www/arcdrop/app.js
@@ -56,4 +56,4 @@ define Package/smartsafehub-app-arcdrop/install
 	$(INSTALL_CONF) ./root/etc/arcdrop.conf $(1)/etc/arcdrop.conf
 endef
 
-$(eval $(call BuildPackage,smartsafehub-app-arcdrop))
+$(eval $(call BuildPackage,$(PKG_NAME)))

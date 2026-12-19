@@ -282,7 +282,7 @@ macOS Homebrew/LibreSSL과 Linux의 라이브러리 및 브라우저 실행 경�
 lint는 개발 PC와 GitHub Actions에서만 사용하며 공유기 패키지에는 들어가지 않습니다.
 브라우저는 별도 번들러 없이 기존 ES 모듈을 직접 로드합니다.
 
-macOS에서는 `brew install clang-tidy shellcheck json-c pkgconf python@3.13`,
+macOS에서는 `brew install clang-tidy shellcheck json-c pkgconf python@3.14`,
 Ubuntu 24.04에서는 `sudo apt-get install -y clang clang-tidy shellcheck libjson-c-dev pkg-config`를
 실행한 뒤, Node.js 22 이상과 Python 3.11 이상 환경에서 다음 명령을 사용하세요.
 
