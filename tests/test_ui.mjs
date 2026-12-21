@@ -150,8 +150,6 @@ test('고정 레이더 원은 없애고 중앙에서 확산되는 파동만 표�
 
 
 test('무한대형 로고와 전송 흐름은 이음매 없이 같은 SVG 곡선을 공유한다', () => {
-  assert.match(iconSvg, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 256 256"/);
-  assert.match(iconSvg, /<rect width="256" height="256" rx="59"/);
   assert.match(iconSvg, /<linearGradient id="flow"/);
   const main = iconSvg.match(/<path d="([^"]+)"\s+fill="none" stroke="url\(#ribbon\)"/)?.[1];
   const accent = iconSvg.match(/<path d="([^"]+)"\s+fill="none" stroke="url\(#flow\)"/)?.[1];

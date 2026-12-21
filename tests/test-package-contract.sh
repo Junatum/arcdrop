@@ -6,6 +6,7 @@ python3 - "$ROOT" <<'PYTEST'
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1])
 mk = (root / 'Makefile').read_text(encoding='utf-8')
@@ -26,6 +27,13 @@ require('$(INSTALL_BIN) $(PKG_BUILD_DIR)/arcdrop $(1)/www/cgi-bin/arcdrop' in mk
 for file in ('app.js', 'index.html', 'style.css', 'icon.svg'):
     require(f'./web/{file} $(1)/www/arcdrop/{file}' in mk, f'{file} 소스 설치 경로')
     require((root / 'web' / file).is_file(), f'{file} 원본')
+icon = ET.parse(root / 'web/icon.svg').getroot()
+require((icon.get('width'), icon.get('height')) == ('512', '512'), '아이콘 기본 크기')
+tile = icon.find('{http://www.w3.org/2000/svg}rect')
+require(tile is not None and tile.get('fill') == 'url(#tile)', '아이콘 배경')
+bounds = tuple(float(tile.get(key, '0')) for key in ('x', 'y', 'width', 'height'))
+require(bounds == tuple(map(float, icon.get('viewBox', '').split())), '아이콘 배경 여백 없음')
+require(tile.get('stroke', 'none') == 'none' and tile.get('rx') == '70', '테두리 없는 둥근 모서리')
 require('$(INSTALL_DATA) $(addprefix ./web/js/,$(ARCDROP_WEB_MODULES)) $(1)/www/arcdrop/js/' in mk,
         '모든 ES 모듈의 OpenWrt 설치 규칙')
 require('$(INSTALL_DIR) $(1)/www/arcdrop $(1)/www/arcdrop/js' in mk,

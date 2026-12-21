@@ -2,6 +2,16 @@
 
 All notable changes to ArcDrop are documented here. Releases follow the OpenWrt package revision (`PKG_VERSION`-r`PKG_RELEASE`).
 
+## 1.1.0-r2 (2026-12-21)
+
+### Improved
+
+- Set the ArcDrop icon to 512 × 512 pixels and adjust its rounded corners to match PDF Studio.
+
+### Tests
+
+- Verify that the icon background covers the full viewBox without an outline.
+
 ## 1.1.0-r1 (2026-12-19)
 
 ### Added
